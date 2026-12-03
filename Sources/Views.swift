@@ -301,6 +301,7 @@ enum CardTab: String, CaseIterable, Identifiable {
     case overview = "Overview"
     case tokens = "Tokens"
     case models = "Models"
+    case exact = "Exact"
     var id: String { rawValue }
 }
 
@@ -341,6 +342,7 @@ struct CardView: View {
                     case .overview: overview(theme, summary)
                     case .tokens: tokens(theme, summary)
                     case .models: models(theme, summary)
+                    case .exact: exact(theme, summary)
                     }
                 }
             }
@@ -521,6 +523,34 @@ struct CardView: View {
         .frame(width: inner, alignment: .leading)
     }
 
+    private func exact(_ theme: Theme, _ s: Summary) -> some View {
+        let perDay = s.activeDays > 0 ? s.tokens.total / s.activeDays : 0
+        return VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Total tokens · \(range.rawValue)")
+                    .font(.system(size: 12))
+                    .foregroundColor(theme.secondary)
+                Text(Format.precise(s.tokens.total))
+                    .font(.system(size: 30, weight: .semibold))
+                    .foregroundColor(theme.primary)
+                    .monospacedDigit()
+                Text(Format.exact(s.tokens.total) + " tokens")
+                    .font(.system(size: 12))
+                    .foregroundColor(theme.secondary)
+                    .monospacedDigit()
+                    .textSelection(.enabled)
+            }
+            .padding(.bottom, 14)
+            Rectangle().fill(theme.divider).frame(height: 1)
+            ExactRow(label: "Input", tokens: s.tokens.input, theme: theme)
+            ExactRow(label: "Output", tokens: s.tokens.output, theme: theme)
+            ExactRow(label: "Cache read", tokens: s.tokens.cacheRead, theme: theme)
+            ExactRow(label: "Cache write", tokens: s.tokens.cacheWrite, theme: theme)
+            ExactRow(label: "Per active day", tokens: perDay, theme: theme)
+        }
+        .frame(width: inner, alignment: .leading)
+    }
+
     private func percent(_ share: Double) -> String {
         let p = share * 100
         if p > 0, p < 1 { return "<1%" }
@@ -537,6 +567,34 @@ struct CardView: View {
         Sessions: \(s.sessions) · Active days: \(s.activeDays)/\(s.spanDays)
         Longest session: \(Format.duration(s.longestSession)) · Most active day: \(Format.shortDay(s.mostActiveDay))
         """
+    }
+}
+
+/// A label, the every-digit count (dim) and the two-decimal value, on one line.
+struct ExactRow: View {
+    let label: String
+    let tokens: Int
+    let theme: Theme
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(label).foregroundColor(theme.secondary)
+                Spacer(minLength: 8)
+                Text(Format.exact(tokens))
+                    .foregroundColor(theme.secondary)
+                    .monospacedDigit()
+                    .textSelection(.enabled)
+                Text(Format.precise(tokens))
+                    .foregroundColor(theme.primary)
+                    .monospacedDigit()
+                    .frame(minWidth: 58, alignment: .trailing)
+            }
+            .font(.system(size: 13))
+            .lineLimit(1)
+            .padding(.vertical, 8)
+            Rectangle().fill(theme.divider).frame(height: 1)
+        }
     }
 }
 

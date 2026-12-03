@@ -287,6 +287,23 @@ enum Format {
         return "\(n)"
     }
 
+    /// Two decimals, always shown: 1563421889 -> "1.56B", 3790000 -> "3.79M", 512 -> "512".
+    static func precise(_ n: Int) -> String {
+        let v = Double(n)
+        if v >= 1e9 { return String(format: "%.2fB", v / 1e9) }
+        if v >= 1e6 { return String(format: "%.2fM", v / 1e6) }
+        if v >= 1e3 { return String(format: "%.2fk", v / 1e3) }
+        return "\(n)"
+    }
+
+    /// Every digit, grouped: 1563421889 -> "1,563,421,889".
+    static func exact(_ n: Int) -> String {
+        let f = NumberFormatter()
+        f.numberStyle = .decimal
+        f.usesGroupingSeparator = true
+        return f.string(from: NSNumber(value: n)) ?? "\(n)"
+    }
+
     static func duration(_ t: TimeInterval) -> String {
         let minutes = Int(t / 60)
         let days = minutes / 1440, hours = (minutes % 1440) / 60, mins = minutes % 60

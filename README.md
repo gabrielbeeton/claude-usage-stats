@@ -12,6 +12,8 @@ Mac. Nothing is sent anywhere.
   model, sessions, active days, total tokens, longest session, most active day.
 - **Tokens**: input, output, cache read, cache write and total.
 - **Models**: each model's share of your tokens.
+- **Exact**: totals to two decimals (1.56B rather than 1.6B), with every digit
+  alongside (1,563,421,889), plus an average per active day.
 - A time range switch: all time, last 30 days, last 7 days.
 
 ## How it behaves
